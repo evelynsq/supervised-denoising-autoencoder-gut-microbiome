@@ -70,6 +70,47 @@ def filter_disease_data(filename: str = 'data/meta2db_combined_fecal_abundances.
 
     return disease_cat_df
 
+def add_sample_info(disease_df: pd.DataFrame,
+                    metadata_file: str = 'data/meta2db_metadata.csv') -> pd.DataFrame:
+    """
+    Add each sample's person ID and condition from the metadata.
+    Person IDs start with the study name so that way they can't match across studies.
+    With both being text columns they won't be used as features
+    """
+    meta = pd.read_csv(metadata_file, encoding='cp1252', low_memory=False)
+    meta = meta[meta['host_body_product'] == 'feces'].drop_duplicates(subset='run_acc').set_index('run_acc')
+
+    disease_df = disease_df.copy()
+    disease_df['host_subject_id'] = disease_df['project_name'] + "_" + meta.loc[disease_df.index, 'host_subject_id'].astype(str)
+    disease_df['pulmonary_disord'] = meta.loc[disease_df.index, 'pulmonary_disord'].astype(str)
+
+    return disease_df
+
+
+def label_pneumonia_diseased(disease_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Label all pneumonia samples as diseased Zhou had labeled them control.
+    """
+    is_pneumonia = disease_df['pulmonary_disord'] == 'pneumonia'
+    print(f"Labeling {is_pneumonia.sum()} pneumonia samples as diseased")
+
+    disease_df = disease_df.copy()
+    disease_df.loc[is_pneumonia, 'health_disease_stat'] = 'diseased'
+
+    return disease_df
+
+
+def remove_duplicate_samples(disease_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Remove exact copies of another sample keeping only the first.
+    Most were uploaded to both 2022_Liu and 2022_Zhang with different run IDs.
+    """
+    feature_cols = disease_df.select_dtypes(include='number').columns
+    is_duplicate = disease_df.duplicated(subset=feature_cols, keep='first')
+    print(f"Removing {is_duplicate.sum()} samples that exactly duplicate another sample:")
+    print(disease_df.loc[is_duplicate, 'project_name'].value_counts(), "\n")
+
+    return disease_df.loc[~is_duplicate]
 
 def features_outcome_split(disease_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     """
@@ -107,8 +148,7 @@ def filter_feature_presence(train_data: pd.DataFrame, percentage: float = 0.15) 
     Parameters
     ----------
     train_data
-        Training data we will filter the features presence by
-    percentage
+        Training data we will filter the features presence by percentage
         Percentage of samples that the feature must have non-zero abundance of to be kept
     
     Returns

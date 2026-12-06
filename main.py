@@ -7,7 +7,7 @@ print("Importing modules...")
 import numpy as np
 import pandas as pd
 import shap
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.metrics import accuracy_score, roc_auc_score, f1_score, classification_report
 from skbio.stats.composition import clr
 from autoencoder_model import WrappedAutoencoder
@@ -31,6 +31,12 @@ torch.manual_seed(seed)
 # read in data
 pulmonary_df = filter_disease_data('data/meta2db_combined_fecal_abundances.parquet', 'pulmonary')
 
+# add person IDs and conditions lbaeling pneumonia as diseased
+# remove duplicate samples
+pulmonary_df = add_sample_info(pulmonary_df)
+pulmonary_df = label_pneumonia_diseased(pulmonary_df)
+pulmonary_df = remove_duplicate_samples(pulmonary_df)
+
 # separate into training and outcome data
 X, y = features_outcome_split(pulmonary_df)
 
@@ -39,10 +45,13 @@ X = remove_contaminants(X)
 
 # train/test split data
 strat_disease_study = pulmonary_df['project_name'] + "_" + y.astype(str)
-XTrain_all_feat, XTest_all_feat, ytrain, ytest = train_test_split(X, y, test_size=0.2,
-                                                random_state=seed,
-                                                stratify=strat_disease_study) # stratify by disease status + study
-print("Data has been split into 80/20 train vs. test...")
+# onf of 5 grouped folds = 20% test 
+# all samples from a subject stay on the same side
+sgkf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=seed)
+train_idx, test_idx = next(sgkf.split(X, strat_disease_study, groups=pulmonary_df['host_subject_id']))
+XTrain_all_feat, XTest_all_feat = X.iloc[train_idx], X.iloc[test_idx] 
+ytrain, ytest = y.iloc[train_idx], y.iloc[test_idx]
+print("Data has been split into 80/20 train vs. test, grouped by subject...")
 
 # filter to keep only features present in at least a certain percentage of pulmonary training samples
 XTrain_filt = filter_feature_presence(XTrain_all_feat, 0.15)
@@ -77,6 +86,7 @@ weight_decay = study.best_params['weight_decay']
 noise_std = study.best_params['noise_std']
 recon_weight = study.best_params['recon_weight']
 num_epochs = study.best_params['num_epochs']
+DArate = study.best_params['DArate']
 
 
 ##### Final StratifiedKFold validation to see how the performance is doing now #####
@@ -84,7 +94,7 @@ print("Performing stratified k-fold cross validation with the final hyperparamet
 k = 5
 val_accur, val_aucs = stratified_kfold_validation(kfolds, seed, device, 
                                                   noise_std=noise_std, ce_weight=ce_weight,
-                                                  recon_weight=recon_weight, num_epochs=num_epochs,
+                                                  recon_weight=recon_weight, num_epochs=num_epochs, DArate=DArate,
                                                   lr=lr, weight_decay=weight_decay, hidden_size=hidden_size,
                                                   latent_size=latent_size)
 
@@ -99,7 +109,7 @@ XSTrain, XSTest = batch_correct_scaling(XTrain, XTest, pulmonary_df['project_nam
 # get final probabilities from training and test evaluation with new hyperparams
 probs, _, _, _, final_autoencoder = train_val(XSTrain, ytrain, XSTest, None,
                                         noise_std=noise_std, ce_weight=ce_weight, 
-                                        recon_weight=recon_weight, num_epochs=num_epochs, 
+                                        recon_weight=recon_weight, num_epochs=num_epochs, DArate=DArate,
                                         batch_size=batch_size, lr=lr, weight_decay=weight_decay, 
                                         hidden_size=hidden_size, latent_size=latent_size, seed=seed, 
                                         device=device)

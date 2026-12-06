@@ -5,7 +5,7 @@ classification workflow.
 
 import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.metrics import accuracy_score, roc_auc_score
 import torch
 from torch.utils.data import TensorDataset, DataLoader
@@ -49,7 +49,7 @@ def train_val(XSTrain: np.ndarray, ytrain: np.ndarray,
     yval_ten = torch.tensor(yval.to_numpy(), dtype=torch.long).to(device) if yval is not None else None
 
     train_loader = DataLoader(TensorDataset(XTrain_ten, ytrain_ten), 
-                              batch_size=batch_size, shuffle=True)
+                              batch_size=batch_size, shuffle=True, drop_last=True)
 
     # autoencoder model
     model = SupervisedAutoencoder(input_features=XTrain_ten.shape[1], 
@@ -144,10 +144,14 @@ def get_kfolds(XTrain, ytrain, disease_df, k=5, seed=0) -> list[list[np.ndarray]
     Training and validation data splits per each fold
     """
     strat = disease_df.loc[XTrain.index, "project_name"] + "_" + ytrain.astype(str)
-    skf = StratifiedKFold(k, shuffle=True, random_state=seed)
+
+    # keep all samples from the same subject in the same fold to prevent them
+    # from being split between train/test set 
+    groups = disease_df.loc[XTrain.index, "host_subject_id"]
+    skf = StratifiedGroupKFold(k, shuffle = True, random_state = seed)
 
     folds = [None]*k
-    for i, (train_idx, val_idx) in enumerate(skf.split(XTrain, strat)):
+    for i, (train_idx, val_idx) in enumerate(skf.split(XTrain, strat, groups)):
         XSTrain, XSVal = batch_correct_scaling(XTrain.iloc[train_idx, :], XTrain.iloc[val_idx, :], 
                                          disease_df['project_name'])
         
