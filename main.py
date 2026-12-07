@@ -161,7 +161,7 @@ plot_shap_summary_beeswarm(shap_values, XTrain, XSTest, num_features, shap_summa
 
 # waterfall plot showing the top n features' contributions to predicting a specific sample
 shap_waterfall_filename = 'images/shap-waterfall-plot.png'
-sample_idx = 4
+sample_idx = 3
 plot_shap_waterfall(explainer, shap_values, XTrain, sample_idx, num_features, shap_waterfall_filename)
 
 # force plot showing cumulative impacts of all features on model predictions will be saved as HTML file
