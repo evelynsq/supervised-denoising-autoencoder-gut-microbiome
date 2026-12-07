@@ -54,7 +54,7 @@ ytrain, ytest = y.iloc[train_idx], y.iloc[test_idx]
 print("Data has been split into 80/20 train vs. test, grouped by subject...")
 
 # filter to keep only features present in at least a certain percentage of pulmonary training samples
-XTrain_filt = filter_feature_presence(XTrain_all_feat, 0.15)
+XTrain_filt = filter_feature_presence(XTrain_all_feat, 0.25)
 XTest_filt = XTest_all_feat[XTrain_filt.columns] # apply filter to testing data
 
 # CLR transform microbiome abundance data first
@@ -92,7 +92,7 @@ DArate = study.best_params['DArate']
 ##### Final StratifiedKFold validation to see how the performance is doing now #####
 print("Performing stratified k-fold cross validation with the final hyperparameters...\n")
 k = 5
-val_accur, val_aucs = stratified_kfold_validation(kfolds, seed, device, 
+val_accur, val_aucs = stratified_kfold_validation(kfolds, seed=seed, device=device, batch_size=batch_size,
                                                   noise_std=noise_std, ce_weight=ce_weight,
                                                   recon_weight=recon_weight, num_epochs=num_epochs, DArate=DArate,
                                                   lr=lr, weight_decay=weight_decay, hidden_size=hidden_size,
@@ -107,7 +107,7 @@ print(f"Final validation AUCs for each fold:\n {val_aucs}\n")
 XSTrain, XSTest = batch_correct_scaling(XTrain, XTest, pulmonary_df['project_name'])
 
 # get final probabilities from training and test evaluation with new hyperparams
-probs, _, _, _, final_autoencoder = train_val(XSTrain, ytrain, XSTest, None,
+probs, _, _, _, _, final_autoencoder = train_val(XSTrain, ytrain, XSTest, None,
                                         noise_std=noise_std, ce_weight=ce_weight, 
                                         recon_weight=recon_weight, num_epochs=num_epochs, DArate=DArate,
                                         batch_size=batch_size, lr=lr, weight_decay=weight_decay, 

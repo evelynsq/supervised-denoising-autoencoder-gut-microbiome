@@ -58,7 +58,7 @@ def filter_disease_data(filename: str = 'data/meta2db_combined_fecal_abundances.
     combined_df = combined_df[combined_df['health_disease_stat'].isin(['control', 'diseased'])]
 
     # see how many samples per each disease category
-    print(combined_df['disease_category'].value_counts(), "\n")
+    print(f"Samples per disease category:\n{combined_df['disease_category'].value_counts()}\n")
 
     # focus on only studies for a certain disease category
     disease_cat_focus = disease_category

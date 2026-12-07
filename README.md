@@ -9,6 +9,8 @@ Supervised denoising autoencoder workflow for disease state classification of su
 
 - `update`: Update existing conda environment if needed.
 
+- `remove-env`: Remove the conda environment. Deactivate the environment first before removing.
+
 - `download`: Download Meta2DB files via Zenodo API. The downloaded data can be found in the `meta2db_data/` subfolder afterwards. If the Zenodo API is unavailable for whatever reason, you can also download the corresponding data on the [Zenodo](https://zenodo.org/records/17315984) or [Lawrence Livermore National Laboratory](https://gdo-meta2db.llnl.gov/downloads) database webpages.
 
 - `extract`: Extract all the microbiome profile data from `meta2db_data/meta2db_microbiome profiles.zip`.
@@ -41,40 +43,33 @@ Output plots can be found in the `images/` subdirectory.
 
 ## Expected Example Output
 
-`make run` should give you the following final output in your terminal with seed = 0:
+`make run` should give you the following final output in your terminal:
 ```
-Best Hyperparameters: {'hidden_dim1': 96, 'latent_frac': 0.4760955614536356, 'lr': 0.0006847398757900776, 'weight_decay': 0.011846931086917133, 'noise_std': 0.18099422691641434, 'recon_weight': 0.011262781878442794, 'DArate': 0.14110618769268365, 'num_epochs': 24}
+Best Hyperparameters: {'hidden_dim1': 58, 'latent_frac': 0.4763606692476, 'lr': 0.0009638074486004635, 'weight_decay': 0.054645655872248566, 'noise_std': 0.2280731752903036, 'recon_weight': 0.19838108628400308, 'DArate': 0.26850282168702644, 'num_epochs': 17}
 
 Performing stratified k-fold cross validation with the final hyperparameters...
 
-Fold 1 - Final train loss: 0.11570, Final validation loss: 0.31311, Validation accuracy: 0.87654, Validation AUC: 0.94065
-Fold 2 - Final train loss: 0.12148, Final validation loss: 0.30789, Validation accuracy: 0.86420, Validation AUC: 0.94834
-Fold 3 - Final train loss: 0.13517, Final validation loss: 0.31001, Validation accuracy: 0.87654, Validation AUC: 0.94005
-Fold 4 - Final train loss: 0.15212, Final validation loss: 0.30521, Validation accuracy: 0.87500, Validation AUC: 0.94727
-Fold 5 - Final train loss: 0.15723, Final validation loss: 0.33936, Validation accuracy: 0.85000, Validation AUC: 0.93034
+Fold 1 - Final train CE loss: 0.06028, Final validation CE loss: 0.38380, Validation accuracy: 0.85714, Validation AUC: 0.89824
+Fold 2 - Final train CE loss: 0.10347, Final validation CE loss: 0.33348, Validation accuracy: 0.82857, Validation AUC: 0.93525
+Fold 3 - Final train CE loss: 0.08690, Final validation CE loss: 0.50759, Validation accuracy: 0.77143, Validation AUC: 0.82765
+Fold 4 - Final train CE loss: 0.08799, Final validation CE loss: 0.33690, Validation accuracy: 0.84058, Validation AUC: 0.91973
+Fold 5 - Final train CE loss: 0.07399, Final validation CE loss: 0.27660, Validation accuracy: 0.89855, Validation AUC: 0.95337
 
 Final validation accuracies for each fold:
- [0.8765432098765432, 0.8641975308641975, 0.8765432098765432, 0.875, 0.85]
+ [0.8571428571428571, 0.8285714285714286, 0.7714285714285715, 0.8405797101449275, 0.8985507246376812]
 Final validation AUCs for each fold:
- [0.9406451612903225, 0.9483418367346939, 0.9400510204081632, 0.947265625, 0.9303385416666666]
+ [0.8982423681776134, 0.9352451433857539, 0.8276515151515152, 0.9197292069632494, 0.9533730158730159]
 
-Test accuracy: 0.9405940594059405, Test AUC: 0.9795081967213114, Test F1 Score: 0.9508196721311475
+Test accuracy: 0.896551724137931, Test AUC: 0.9430992736077481, Test F1 Score: 0.926829268292683
 
               precision    recall  f1-score   support
 
-     healthy       0.93      0.93      0.93        40
-    diseased       0.95      0.95      0.95        61
+     healthy       0.91      0.75      0.82        28
+    diseased       0.89      0.97      0.93        59
 
-    accuracy                           0.94       101
-   macro avg       0.94      0.94      0.94       101
-weighted avg       0.94      0.94      0.94       101
+    accuracy                           0.90        87
+   macro avg       0.90      0.86      0.88        87
+weighted avg       0.90      0.90      0.89        87
 
+Plots have been saved to the 'images/' subdirectory.
 ```
-
-Recent Updates: 
-
-- I added remove_contaminants() to remove some contaminants from the features
-
-- Used SHAP to make some plots of the genus driving predictions. It's a little bit of a mixed picture biologically, we can just talk about this briefly but don't need to dive into interpreting all the top features I think.
-
-- There was starting to be a lot of functions in utils.py, so I have separated them into different module files now based on their similar functions (preprocess_data.py, train_validate.py, visualize_results.py in `util/`)

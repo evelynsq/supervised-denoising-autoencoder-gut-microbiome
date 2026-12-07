@@ -4,6 +4,9 @@ environment:
 update:
 	conda env update -n gut-microbiome-pulmonary -f environment.yml --prune
 
+remove-env:
+	conda remove --name gut-microbiome-pulmonary --all -y
+
 # download Meta2DB files via Zenodo API
 download:
 	zenodo_get 17315984 -o ./data/meta2db_data
