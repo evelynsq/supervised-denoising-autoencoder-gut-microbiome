@@ -65,9 +65,6 @@ def filter_disease_data(filename: str = 'data/meta2db_combined_fecal_abundances.
     disease_rows = combined_df['disease_category'].isin([disease_cat_focus])
     disease_cat_df = combined_df.loc[disease_rows, :]
 
-    # see how many diseased vs. healthy are in each study for this disease category
-    print(disease_cat_df.groupby("project_name")["health_disease_stat"].value_counts(), "\n")
-
     return disease_cat_df
 
 def add_sample_info(disease_df: pd.DataFrame,

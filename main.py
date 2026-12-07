@@ -37,6 +37,9 @@ pulmonary_df = add_sample_info(pulmonary_df)
 pulmonary_df = label_pneumonia_diseased(pulmonary_df)
 pulmonary_df = remove_duplicate_samples(pulmonary_df)
 
+# see how many diseased vs. healthy are in each study for this disease category
+print(pulmonary_df.groupby("project_name")["health_disease_stat"].value_counts(), "\n")
+
 # separate into training and outcome data
 X, y = features_outcome_split(pulmonary_df)
 
