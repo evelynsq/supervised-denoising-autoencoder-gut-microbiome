@@ -48,8 +48,8 @@ def main():
 
     # train/test split data
     strat_disease_study = pulmonary_df['project_name'] + "_" + y.astype(str)
-    # onf of 5 grouped folds = 20% test 
-    # all samples from a subject stay on the same side
+
+    # one of the 5 grouped folds = 20% test
     sgkf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=settings.seed)
     train_idx, test_idx = next(sgkf.split(X, strat_disease_study, groups=pulmonary_df['host_subject_id']))
     XTrain_all_feat, XTest_all_feat = X.iloc[train_idx], X.iloc[test_idx] 

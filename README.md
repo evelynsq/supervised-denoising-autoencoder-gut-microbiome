@@ -11,22 +11,22 @@ Supervised denoising autoencoder workflow for disease state classification of su
 
 - `remove-env`: Remove the conda environment. Deactivate the environment first before removing.
 
-- `download`: Download Meta2DB files via Zenodo API. The downloaded data can be found in the `meta2db_data/` subfolder afterwards. If the Zenodo API is unavailable for whatever reason, you can also download the corresponding data on the [Zenodo](https://zenodo.org/records/17315984) or [Lawrence Livermore National Laboratory](https://gdo-meta2db.llnl.gov/downloads) database webpages.
+- `download`: Download Meta2DB files via Zenodo API. The downloaded data can be found in the `data/meta2db_data/` subfolder afterwards. If the Zenodo API is unavailable for whatever reason, you can also download the corresponding data on the [Zenodo](https://zenodo.org/records/17315984) or [Lawrence Livermore National Laboratory](https://gdo-meta2db.llnl.gov/downloads) database webpages.
 
-- `extract`: Extract all the microbiome profile data from `meta2db_data/meta2db_microbiome profiles.zip`.
+- `extract`: Extract all the microbiome profile data from `data/meta2db_data/meta2db_microbiome profiles.zip`.
 
 - `combine`: Combine all the Meta2DB studies' genus-level fecal microbiome data together, which will be saved into the file `data/meta2db_combined_fecal_abundances.parquet` unless otherwise specified.
 
 - `run`: Perform disease state classification of Meta2DB pulmonary disease studies with the autoencoder model.
 
-- `clean`: Remove `meta2db_data/` subdirectory from repository.
+- `clean`: Remove `data/meta2db_data/` subdirectory from repository.
 
 
 ## Where to Start
 
 1. Begin by creating your environment with `make environment`, and activate it with `conda activate gut-microbiome-pulmonary`.
 
-2. Afterwards, you can optionally download the Meta2DB data with `make download`, then run `make combine` to create the `data/meta2db_combined_fecal_abundances.parquet` file if it does not already exist already in your `data/` subdirectory.
+2. Afterwards, you can optionally download the Meta2DB data with `make download`, extract microbiome files with `make extract`, then run `make combine` to create the `data/meta2db_combined_fecal_abundances.parquet` file if it does not already exist already in your `data/` subdirectory.
 
 3. Otherwise, you can start with `make run` to perform the full denoising autoencoder classification workflow. Please note that tuning the hyperparameters across 50 trials will take a few minutes to run.
 
@@ -35,7 +35,7 @@ Output plots can be found in the `images/` subdirectory.
 
 ## Submodules
 
-- `combine_meta2db_data.py`: Combines all the Meta2DB studies' genus-level data specific to the gut microbiome.
+- `data/combine_meta2db_data.py`: Combines all the Meta2DB studies' genus-level data specific to the gut microbiome.
 - `autoencoder_model.py`: Contains the implementation of the denoising autoencoder.
 - `utils/preprocess_data.py`: Preprocesses the combined data (removing contaminants, filtering data to only pulmonary studies, batch correction, etc.)
 - `utils/train_validate.py`: Train, validate, and evaluate autoencoder model.
