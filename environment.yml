@@ -8,6 +8,7 @@ dependencies:
  - matplotlib
  - numpy
  - pandas
+ - pydantic-settings
  - seaborn
  - scikit-bio
  - scikit-learn

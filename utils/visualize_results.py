@@ -4,8 +4,33 @@ Helper functions for visualizing results of autoencoder classification workflow.
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
+import seaborn as sns
 import shap
 from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, RocCurveDisplay, PrecisionRecallDisplay
+
+
+def plot_train_vs_val(k, num_epochs, train_losses, val_losses, outfile) -> None:
+    """Plot and save training vs. validation CE loss across k-fold validation."""
+    # plot all the folds separately, for both training and validation
+    rows = []
+    for i in range(k):
+        for epoch in range(num_epochs):
+            # get the train and val CE loss for the current epoch of the current fold
+            rows.append({'Epoch': epoch+1, 'Cross Entropy Loss': train_losses[i][epoch],
+                            'Split': 'Train', 'Fold': f"Fold {i+1}"})
+            rows.append({'Epoch': epoch+1, 'Cross Entropy Loss': val_losses[i][epoch],
+                            'Split': 'Validation', 'Fold': f"Fold {i+1}"})
+
+    all_loss_lines = pd.DataFrame(rows)
+    fig, ax = plt.subplots()
+    sns.lineplot(data=all_loss_lines, x='Epoch', y='Cross Entropy Loss', 
+                 hue='Fold', style='Split', ax=ax, alpha=0.8)
+    ax.set_title(f"Training vs. Validation CE Loss Across {k}-Fold CV")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(outfile, dpi=300)
+    plt.close(fig)
 
 
 def plot_confusion(ytest, predY, display_labels: list, outfile = None) -> None:

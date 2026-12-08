@@ -1,12 +1,18 @@
 """
 Script to combine all the Meta2DB studies' genus-level data specific to the gut microbiome.
+
+NOTE: You will need to run 'make download' and 'make extract' first to retrieve the 
+studies' feature counts and metadata, before running this script.
 """
 
 from pathlib import Path
 import pandas as pd
 
+# get absolute path to the data/ subdirectory
+data_dir_path = Path(__file__).resolve().parent
+
 # read in metadata
-meta = pd.read_csv('data/meta2db_data/meta2db_metadata.csv', encoding='cp1252')
+meta = pd.read_csv(f'{data_dir_path}/meta2db_data/meta2db_metadata.csv', encoding='cp1252')
 
 # take only the fecal samples
 fecal_meta = meta[meta['host_body_product'] == 'feces'].copy()
@@ -20,7 +26,7 @@ all_abundances = []
 all_metas = []
 
 # directory with all the Meta2DB microbiome abundance files
-dir = Path("meta2db/meta2db_microbiome profiles")
+dir = Path(f'{data_dir_path}/meta2db_data/meta2db_microbiome profiles')
 
 for file in dir.iterdir():
     # split by underscore first
