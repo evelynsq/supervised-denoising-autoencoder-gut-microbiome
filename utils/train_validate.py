@@ -59,7 +59,7 @@ def train_val(XSTrain: np.ndarray, ytrain: np.ndarray,
                                   DArate = DArate).to(device)
 
     # optimizer and learning rate scheduler
-    optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    optimizer = optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=num_epochs)
 
     # loss

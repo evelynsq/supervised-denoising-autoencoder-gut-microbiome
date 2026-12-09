@@ -40,7 +40,7 @@ Output plots can be found in the `images/` subdirectory.
 - `utils/preprocess_data.py`: Preprocesses the combined data (removing contaminants, filtering data to only pulmonary studies, batch correction, etc.)
 - `utils/train_validate.py`: Train, validate, and evaluate autoencoder model.
 - `utils/visualize_results.py`: Visualizing the results of the autoencoder classification workflow.
-- `EDA.ipynb`: Exploratory data analysis of the pulmonary studies (sample counts, metadata, feature filtering), including observed genus richness by study and a richness-only logistic regression baseline.
+- `data/EDA.ipynb`: Exploratory data analysis of the pulmonary studies (sample counts, metadata, feature filtering), including observed genus richness by study and a richness-only logistic regression baseline.
 
 ## Expected Example Output
 
