@@ -14,7 +14,7 @@ from torch.utils.data import TensorDataset, DataLoader
 from torch import nn, optim
 from autoencoder_model import SupervisedAutoencoder
 import optuna
-from utils.preprocess_data import batch_correct_scaling
+from utils.preprocess_data import batch_correct_study, scale_data
 from utils.visualize_results import plot_train_vs_val
 from config.config import settings
 
@@ -156,8 +156,9 @@ def get_kfolds(XTrain, ytrain, disease_df, k=5) -> list[list[np.ndarray]]:
 
     folds = [None]*k
     for i, (train_idx, val_idx) in enumerate(skf.split(XTrain, strat, groups)):
-        XSTrain, XSVal = batch_correct_scaling(XTrain.iloc[train_idx, :], XTrain.iloc[val_idx, :], 
-                                         disease_df['project_name'])
+        XTrain_combat, XVal_combat = batch_correct_study(XTrain.iloc[train_idx, :], XTrain.iloc[val_idx, :], 
+                                                         disease_df['project_name'])
+        XSTrain, XSVal = scale_data(XTrain_combat, XVal_combat)
         
         folds[i] = [XSTrain, ytrain.iloc[train_idx], XSVal, ytrain.iloc[val_idx]]
 
@@ -229,8 +230,8 @@ def stratified_kfold_validation(kfolds,
                                 hidden_size: int,
                                 latent_size: int,
                                 # device/other params
-                                device: str = 'cpu', 
-                                outfile: str | None = 'images/train-vs-val-loss.png') -> tuple[list[float], list[float]]:
+                                outfile: str | None = 'images/train-vs-val-loss.png',
+                                device: str = 'cpu') -> tuple[list[float], list[float]]:
     """
     Perform stratified k-fold cross validation with model, given a set of precomputed folds.
     """

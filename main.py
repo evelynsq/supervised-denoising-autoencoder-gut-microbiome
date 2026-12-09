@@ -106,8 +106,9 @@ def main():
 
 
     ##### Evaluate on the test data now (was held out previously) #####
-    # preprocess the train and test data
-    XSTrain, XSTest = batch_correct_scaling(XTrain, XTest, pulmonary_df['project_name'])
+    # batch correct and scale the training and test data
+    XTrain_combat, XTest_combat = batch_correct_study(XTrain, XTest, pulmonary_df['project_name'])
+    XSTrain, XSTest = scale_data(XTrain_combat, XTest_combat)
 
     # get final probabilities from training and test evaluation with new hyperparams
     probs, _, _, _, _, final_autoencoder = train_val(XSTrain, ytrain, XSTest, None,

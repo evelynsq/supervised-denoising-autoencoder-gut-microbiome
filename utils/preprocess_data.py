@@ -193,28 +193,13 @@ def batch_correct_study(XTrain: pd.DataFrame,
     return XTrain_combat, XTest_combat
 
 
-def batch_correct_scaling(Xtrain_data: np.ndarray, Xother_data: np.ndarray, 
-                          project_labels: pd.Series) -> tuple[np.ndarray, np.ndarray]:
+def scale_data(Xtrain_data: np.ndarray, Xother_data: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """
-    Fit ComBat batch correction and scaling features with training data, then 
-    apply transformations to a secondary dataset (i.e. validation or test set).
-
-    Parameters
-    ----------
-    Xtrain_data
-        Training data to be preprocessed
-    Xother_data
-        Validation or test data to be preprocessed
-
-    Returns
-    -------
-    The training and validation/test data which has been batch corrected and standardized.
+    Fit the scaling of features on training data, then apply transformations to a 
+    secondary dataset (i.e. validation or test set).
     """
-    Xtrain_batch_corr, Xother_batch_corr = batch_correct_study(Xtrain_data, Xother_data, project_labels)
-
-    # standardize data
     scaler = StandardScaler()
-    XSTrain = scaler.fit_transform(Xtrain_batch_corr)
-    XSOther = scaler.transform(Xother_batch_corr)
+    XSTrain = scaler.fit_transform(Xtrain_data)
+    XSOther = scaler.transform(Xother_data)
 
     return XSTrain, XSOther

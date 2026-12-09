@@ -24,5 +24,6 @@ run: main.py autoencoder_model.py utils/preprocess_data.py utils/train_validate.
 	python main.py
 
 clean:
+	-chmod -R u+w data/meta2db_data
 	rm -rf ./data/meta2db_data
 
