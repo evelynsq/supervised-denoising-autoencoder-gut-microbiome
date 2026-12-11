@@ -9,7 +9,7 @@ env_path = Path(__file__).resolve().parent/'.env'
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=env_path, env_file_encoding='utf-8')
 
-    batch_size: int
-    seed: int
+    batch_size: int = 32
+    seed: int = 0
 
 settings = Settings()
